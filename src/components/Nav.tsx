@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Columns3, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { GRID_CHANGE, GRID_TOGGLE } from "./GridOverlay";
+
+const toggleGrid = () => window.dispatchEvent(new Event(GRID_TOGGLE));
 
 const links = [
   { href: "#work", label: "Work" },
   { href: "#partners", label: "Clients" },
   { href: "#services", label: "Services" },
-  { href: "#craft", label: "Craft" },
   { href: "#process", label: "Process" },
   { href: "#about", label: "About" },
 ];
@@ -18,6 +20,13 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
+  const [gridOn, setGridOn] = useState(false);
+
+  useEffect(() => {
+    const onGrid = (e: Event) => setGridOn((e as CustomEvent<boolean>).detail);
+    window.addEventListener(GRID_CHANGE, onGrid);
+    return () => window.removeEventListener(GRID_CHANGE, onGrid);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -83,6 +92,19 @@ export function Nav() {
             </span>
             Booking 2027 projects
           </span>
+          <button
+            type="button"
+            onClick={toggleGrid}
+            aria-pressed={gridOn}
+            title="Show the grid (G)"
+            className={`group hidden h-10 items-center gap-2 rounded-full border px-3 font-mono text-[11px] uppercase tracking-wider transition lg:inline-flex ${
+              gridOn ? "border-lime-deep bg-lime text-ink" : "border-ink/10 text-muted hover:border-ink/30 hover:text-ink"
+            }`}
+          >
+            <Columns3 className="size-4" />
+            <kbd className="rounded border border-current/30 px-1 leading-4">G</kbd>
+            <span className="sr-only">Show the layout grid</span>
+          </button>
           <Link
             href="/#contact"
             className="group hidden items-center gap-1.5 rounded-full bg-ink py-2.5 pl-5 pr-4 text-sm font-medium text-white transition hover:bg-ink-2 sm:inline-flex"
@@ -119,6 +141,20 @@ export function Nav() {
               </li>
             ))}
           </ul>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              toggleGrid();
+            }}
+            aria-pressed={gridOn}
+            className="mt-1 flex w-full items-center justify-between rounded-2xl border-t border-ink/10 px-4 pb-2 pt-4 font-mono text-[11px] uppercase tracking-wider text-muted"
+          >
+            <span className="flex items-center gap-2">
+              <Columns3 className="size-4" /> {gridOn ? "Hide the grid" : "Show the grid"}
+            </span>
+            <span>How it&apos;s built</span>
+          </button>
         </div>
       )}
     </header>

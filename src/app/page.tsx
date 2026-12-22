@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
 import { PageTransition } from "@/components/PageTransition";
 import { LocalTime } from "@/components/LocalTime";
+import { GridToggle } from "@/components/GridOverlay";
 import { mailto, site } from "@/config/site";
 import {
   caseStudies,
@@ -16,10 +17,14 @@ import {
   promises,
   servicesEnterprise,
   servicesGrowing,
-  standards,
 } from "@/data/content";
 
 /* ── Small building blocks ──────────────────────────────────────── */
+
+// The brand full stop: the lime dot from the logo, ending every section heading.
+function Stop() {
+  return <span aria-hidden className="stop" />;
+}
 
 function SectionLabel({ n, children, dark = false }: { n: string; children: React.ReactNode; dark?: boolean }) {
   return (
@@ -38,10 +43,13 @@ function BrowserFrame({ src, alt, url, sizes }: { src: string; alt: string; url:
         <span className="size-2.5 rounded-full bg-ink/15" />
         <span className="size-2.5 rounded-full bg-ink/15" />
         <span className="size-2.5 rounded-full bg-ink/15" />
-        <span className="mx-auto truncate rounded-md bg-white px-10 py-0.5 font-mono text-[11px] text-muted">
-          {url.replace("https://", "")}
+        {/* w-0 + flex-1: the address bar takes the leftover space but never forces the frame wider than the screen */}
+        <span className="flex w-0 min-w-0 flex-1 justify-center">
+          <span className="min-w-0 truncate rounded-md bg-white px-4 py-0.5 font-mono text-[11px] text-muted sm:px-10">
+            {url.replace("https://", "")}
+          </span>
         </span>
-        <span className="w-[42px]" />
+        <span className="hidden w-[42px] sm:block" />
       </div>
       <Image src={src} alt={alt} width={1440} height={900} sizes={sizes} className="h-auto w-full" />
     </div>
@@ -74,20 +82,38 @@ export default function Home() {
             </div>
 
             {/* Each line slides up from behind a mask, then the lime dot pops in */}
+            {/* "Show the working": typographic guides measured from Lexend Deca (cap height 0.703em, baseline 0.824em
+                from the top of each line). They draw in first, then the words rise onto them. */}
             <h1 className="mt-10 text-[clamp(3.1rem,10.4vw,9.25rem)] font-semibold leading-[0.9] tracking-[-0.05em]">
               <span className="line-mask">
-                <span style={{ animationDelay: "120ms" }}>Custom software,</span>
+                <span aria-hidden className="guide" style={{ top: "0.121em" }}>
+                  <span className="guide-label guide-label-below">Cap height · 0.70em</span>
+                </span>
+                <span style={{ animationDelay: "320ms" }}>Custom software,</span>
               </span>
               <span className="line-mask">
-                <span style={{ animationDelay: "240ms" }}>
+                <span aria-hidden className="guide" style={{ top: "0.824em", animationDelay: "120ms" }}>
+                  <span className="guide-label guide-label-above">Baseline</span>
+                </span>
+                <span style={{ animationDelay: "440ms" }}>
                   <span className="text-ink/35">built</span> properly
-                  <span aria-hidden className="dot-pop ml-[0.04em] inline-block size-[0.17em] rounded-full bg-lime align-baseline" />
+                  <span className="relative inline-block">
+                    <span aria-hidden className="dot-pop ml-[0.04em] inline-block size-[0.17em] rounded-full bg-lime align-baseline" />
+                    <span aria-hidden className="callout">
+                      <span className="callout-line" />
+                      <span>
+                        Full stop
+                        <br />
+                        <span className="text-ink">#A3E635</span>
+                      </span>
+                    </span>
+                  </span>
                 </span>
               </span>
             </h1>
 
             <div
-              className="rise mt-14 grid gap-10 border-t border-ink/10 pt-8 lg:grid-cols-12"
+              className="rise mt-14 grid gap-y-10 gap-x-6 border-t border-ink/10 pt-8 lg:grid-cols-12"
               style={{ animationDelay: "180ms" }}
             >
               <p className="max-w-xl text-lg leading-relaxed text-muted lg:col-span-6">
@@ -169,7 +195,7 @@ export default function Home() {
                   Partners &amp; clients
                 </SectionLabel>
                 <h2 id="partners-title" className="mt-6 text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
-                  Trusted by teams in four countries.
+                  Trusted by teams in four countries<Stop />
                 </h2>
               </div>
               <p className="text-white/60 lg:col-span-4 lg:col-start-9">
@@ -215,7 +241,8 @@ export default function Home() {
             <div className="lg:col-span-8">
               <SectionLabel n="02">Selected work</SectionLabel>
               <h2 id="work-title" className="mt-6 text-5xl font-semibold leading-[1] tracking-[-0.04em] sm:text-7xl">
-                Real platforms, <span className="text-ink/35">live and in use today.</span>
+                Real platforms, <span className="text-ink/35">live and in use today</span>
+                <Stop />
               </h2>
             </div>
             <p className="font-mono text-[11px] uppercase tracking-wider text-muted lg:col-span-3 lg:col-start-10 lg:text-right">
@@ -252,7 +279,7 @@ export default function Home() {
                   </div>
                 </a>
 
-                <div className="reveal mt-16 grid gap-12 lg:grid-cols-12">
+                <div className="reveal mt-16 grid gap-y-12 gap-x-6 lg:grid-cols-12">
                   <div className="lg:col-span-7">
                     <p className="font-mono text-[11px] uppercase tracking-[0.2em]" style={{ color: cs.accent }}>
                       Case study {String(i + 1).padStart(2, "0")} · {cs.client}
@@ -277,19 +304,19 @@ export default function Home() {
                       ["Sector", cs.sector],
                       ["Stack", cs.stack.join(", ")],
                     ].map(([k, v]) => (
-                      <div key={k} className="grid grid-cols-[88px_1fr] gap-4 py-3.5">
+                      <div key={k} className="grid grid-cols-[88px_minmax(0,1fr)] gap-4 py-3.5">
                         <dt className="font-mono text-[11px] uppercase tracking-wider text-muted">{k}</dt>
-                        <dd>{v}</dd>
+                        <dd className="min-w-0 [overflow-wrap:anywhere]">{v}</dd>
                       </div>
                     ))}
-                    <div className="grid grid-cols-[88px_1fr] gap-4 py-3.5">
+                    <div className="grid grid-cols-[88px_minmax(0,1fr)] gap-4 py-3.5">
                       <dt className="font-mono text-[11px] uppercase tracking-wider text-muted">Live</dt>
                       <dd>
                         <a
                           href={cs.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group/l inline-flex items-center gap-1 font-medium underline decoration-lime decoration-2 underline-offset-4 hover:decoration-lime-deep"
+                          className="group/l inline-flex items-center gap-1 font-medium [overflow-wrap:anywhere] underline decoration-lime decoration-2 underline-offset-4 hover:decoration-lime-deep"
                         >
                           {host(cs.url)}
                           <ArrowUpRight className="size-4 transition group-hover/l:-translate-y-0.5 group-hover/l:translate-x-0.5" />
@@ -310,7 +337,7 @@ export default function Home() {
             <p className="max-w-xs text-muted">The same care on every build, whatever the size of the organisation.</p>
           </div>
 
-          <ul className="mt-12 grid gap-x-8 gap-y-16 md:grid-cols-2">
+          <ul className="mt-12 grid gap-x-6 gap-y-16 md:grid-cols-2">
             {projects.map((p, i) => {
               const inner = (
                 <>
@@ -336,11 +363,11 @@ export default function Home() {
                       </span>
                     )}
                   </div>
-                  <div className="mt-6 flex items-baseline justify-between gap-4 font-mono text-[11px] uppercase tracking-wider text-muted">
+                  <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-muted">
                     <span>
                       {String(i + caseStudies.length + 1).padStart(2, "0")} · {p.region}
                     </span>
-                    <span className="truncate">{p.url ? host(p.url) : "Walkthrough on request"}</span>
+                    <span className="[overflow-wrap:anywhere]">{p.url ? host(p.url) : "Walkthrough on request"}</span>
                   </div>
                   <h4 className="mt-3 text-2xl font-semibold tracking-[-0.02em]">{p.client}</h4>
                   <p className="mt-1 text-[15px] text-ink-2/70">{p.sector}</p>
@@ -381,7 +408,8 @@ export default function Home() {
             <div className="reveal max-w-4xl">
               <SectionLabel n="03">Services</SectionLabel>
               <h2 id="services-title" className="mt-6 text-5xl font-semibold leading-[1] tracking-[-0.04em] sm:text-6xl">
-                The same senior engineering, <span className="text-ink/35">whatever your size.</span>
+                The same senior engineering, <span className="text-ink/35">whatever your size</span>
+                <Stop />
               </h2>
             </div>
             <div className="mt-16 grid gap-6 lg:grid-cols-2">
@@ -417,71 +445,13 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── Craft: how it's built ────────────────────────────── */}
-        <section id="craft" aria-labelledby="craft-title" className="grain bg-navy py-28 text-white sm:py-36">
-          <div className="mx-auto grid max-w-6xl gap-16 px-6 lg:grid-cols-12">
-            <div className="reveal lg:col-span-5">
-              <SectionLabel n="04" dark>
-                Craft
-              </SectionLabel>
-              <h2 id="craft-title" className="mt-6 text-5xl font-semibold leading-[1] tracking-[-0.04em] sm:text-6xl">
-                Engineered like it matters.
-              </h2>
-              <p className="mt-6 text-lg leading-relaxed text-white/65">
-                Good design gets attention. Good engineering keeps it. Every 265Studios build is held to the same standards, from a
-                five-page site to a multi-country platform.
-              </p>
-
-              {/* Illustrative release checklist */}
-              <div className="mt-10 overflow-hidden rounded-2xl border border-white/10 bg-black/30 font-mono text-[13px] shadow-2xl">
-                <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-                  <span className="size-2.5 rounded-full bg-white/15" />
-                  <span className="size-2.5 rounded-full bg-white/15" />
-                  <span className="size-2.5 rounded-full bg-white/15" />
-                  <span className="ml-3 text-[11px] text-white/40">release-checklist</span>
-                </div>
-                <div className="space-y-2 p-5 leading-relaxed">
-                  <p className="text-white/45">
-                    <span className="text-lime">$</span> npm run check
-                  </p>
-                  {[
-                    ["types", "strict mode"],
-                    ["lint", "clean"],
-                    ["tests", "passing"],
-                    ["a11y", "keyboard & screen reader"],
-                    ["perf", "budgets met"],
-                    ["build", "ready to ship"],
-                  ].map(([k, v]) => (
-                    <p key={k} className="flex gap-3">
-                      <span className="text-lime">✓</span>
-                      <span className="w-14 text-white/85">{k}</span>
-                      <span className="text-white/45">{v}</span>
-                    </p>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <ul className="grid gap-px self-start overflow-hidden rounded-[28px] border border-white/10 bg-white/10 sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
-              {standards.map((s, i) => (
-                <li key={s.k} className="bg-navy p-7 sm:p-8">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-lime">
-                    {String(i + 1).padStart(2, "0")} / {s.k}
-                  </span>
-                  <h3 className="mt-5 text-lg font-semibold">{s.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-white/60">{s.text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
         {/* ── Process ──────────────────────────────────────────── */}
         <section id="process" aria-labelledby="process-title" className="mx-auto max-w-6xl px-6 py-28 sm:py-36">
           <div className="reveal">
-            <SectionLabel n="05">Process</SectionLabel>
+            <SectionLabel n="04">Process</SectionLabel>
             <h2 id="process-title" className="mt-6 max-w-3xl text-5xl font-semibold leading-[1] tracking-[-0.04em] sm:text-6xl">
-              A clear process, <span className="text-ink/35">with no surprises.</span>
+              A clear process, <span className="text-ink/35">with no surprises</span>
+              <Stop />
             </h2>
           </div>
           <ol className="mt-16 grid border-t border-ink/10 md:grid-cols-5">
@@ -512,11 +482,12 @@ export default function Home() {
 
         {/* ── About ────────────────────────────────────────────── */}
         <section id="about" aria-labelledby="about-title" className="border-y border-ink/10 bg-white py-28 sm:py-36">
-          <div className="mx-auto grid max-w-6xl gap-16 px-6 lg:grid-cols-12">
+          <div className="mx-auto grid max-w-6xl gap-y-16 gap-x-6 px-6 lg:grid-cols-12">
             <div className="reveal lg:col-span-6">
-              <SectionLabel n="06">About</SectionLabel>
+              <SectionLabel n="05">About</SectionLabel>
               <h2 id="about-title" className="mt-6 text-5xl font-semibold leading-[1] tracking-[-0.04em] sm:text-6xl">
-                Founded by an engineer, <span className="text-ink/35">not a sales team.</span>
+                Founded by an engineer, <span className="text-ink/35">not a sales team</span>
+                <Stop />
               </h2>
               <p className="mt-8 text-lg leading-relaxed text-muted">
                 265Studios was founded by <strong className="font-semibold text-ink">{site.founder.name}</strong>, a senior full-stack
@@ -562,12 +533,12 @@ export default function Home() {
         </section>
 
         {/* ── FAQ ──────────────────────────────────────────────── */}
-        <section id="faq" aria-labelledby="faq-title" className="mx-auto grid max-w-6xl gap-12 px-6 py-28 sm:py-36 lg:grid-cols-12">
+        <section id="faq" aria-labelledby="faq-title" className="mx-auto grid max-w-6xl gap-y-12 gap-x-6 px-6 py-28 sm:py-36 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <div className="reveal lg:sticky lg:top-32">
-              <SectionLabel n="07">FAQ</SectionLabel>
+              <SectionLabel n="06">FAQ</SectionLabel>
               <h2 id="faq-title" className="mt-6 text-5xl font-semibold leading-[1] tracking-[-0.04em]">
-                Questions clients ask.
+                Questions clients ask<Stop />
               </h2>
               <p className="mt-6 text-muted">
                 Something else?{" "}
@@ -595,20 +566,20 @@ export default function Home() {
 
         {/* ── Contact ──────────────────────────────────────────── */}
         <section id="contact" aria-labelledby="contact-title" className="grain bg-navy py-28 text-white sm:py-36">
-          <div className="mx-auto grid max-w-6xl gap-16 px-6 lg:grid-cols-12">
+          <div className="mx-auto grid max-w-6xl gap-y-16 gap-x-6 px-6 lg:grid-cols-12">
             <div className="reveal lg:col-span-5">
-              <SectionLabel n="08" dark>
+              <SectionLabel n="07" dark>
                 Start a project
               </SectionLabel>
               <h2 id="contact-title" className="mt-6 text-5xl font-semibold leading-[1] tracking-[-0.04em] sm:text-6xl">
-                Tell us what you&apos;re building<span className="text-lime">.</span>
+                Tell us what you&apos;re building<Stop />
               </h2>
               <p className="mt-6 text-lg leading-relaxed text-white/65">
                 Share a few details and you&apos;ll get a thoughtful reply within one business day, with an honest view of how we can
                 help, even if that means pointing you elsewhere.
               </p>
               <dl className="mt-12 divide-y divide-white/10 border-y border-white/10">
-                <div className="grid grid-cols-[96px_1fr] gap-4 py-4">
+                <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 py-4">
                   <dt className="font-mono text-[11px] uppercase tracking-wider text-white/45">Email</dt>
                   <dd>
                     <a href={mailto("Project enquiry")} className="break-all font-medium transition hover:text-lime">
@@ -616,11 +587,11 @@ export default function Home() {
                     </a>
                   </dd>
                 </div>
-                <div className="grid grid-cols-[96px_1fr] gap-4 py-4">
+                <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 py-4">
                   <dt className="font-mono text-[11px] uppercase tracking-wider text-white/45">Studio</dt>
                   <dd>{site.location}</dd>
                 </div>
-                <div className="grid grid-cols-[96px_1fr] gap-4 py-4">
+                <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 py-4">
                   <dt className="font-mono text-[11px] uppercase tracking-wider text-white/45">Local time</dt>
                   <dd>
                     <LocalTime /> SAST · overlaps UK &amp; EU hours
@@ -638,10 +609,10 @@ export default function Home() {
       {/* ── Footer ─────────────────────────────────────────────── */}
       <footer className="grain overflow-hidden bg-navy text-white/60">
         <div className="mx-auto max-w-6xl border-t border-white/10 px-6 pt-14">
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-y-10 gap-x-6 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <p className="max-w-[240px] text-lg font-medium leading-snug text-white">
-                Custom software, built properly<span className="text-lime">.</span>
+                Custom software, built properly<Stop />
               </p>
               <p className="mt-3 text-sm text-white/50">Cape Town · working worldwide</p>
             </div>
@@ -686,7 +657,12 @@ export default function Home() {
         </div>
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 border-t border-white/10 px-6 py-6 font-mono text-[11px] uppercase tracking-wider text-white/35">
           <span>© 265Studios · {site.location}</span>
-          <span>Designed &amp; engineered in-house</span>
+          <span>
+            Set in Lexend Deca &amp; JetBrains Mono ·{" "}
+            <GridToggle className="uppercase underline decoration-lime underline-offset-4 hover:text-white">
+              12-column grid
+            </GridToggle>
+          </span>
         </div>
       </footer>
       </PageTransition>

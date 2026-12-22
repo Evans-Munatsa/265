@@ -150,16 +150,6 @@ export const projects: Project[] = [
   },
 ];
 
-// "How it's built": engineering standards applied to every project. Keep these to things you will always do.
-export const standards = [
-  { k: "type-safe", title: "Type-safe end to end", text: "Strict TypeScript from the database to the interface, so whole classes of bugs never reach production." },
-  { k: "reviewed", title: "Tested & reviewed", text: "Every change is checked and reviewed before it ships, with staging links you can click through." },
-  { k: "accessible", title: "Accessible by default", text: "Built towards WCAG 2.2 AA: keyboard support, screen readers, readable contrast and clear structure." },
-  { k: "fast", title: "Fast on real devices", text: "Performance budgets and Core Web Vitals checked on mid-range phones, not just a developer laptop." },
-  { k: "secure", title: "Secure & compliant", text: "Sensible security headers, least-privilege access and data handled with POPIA and GDPR in mind." },
-  { k: "handover", title: "Clean handover", text: "Documentation, credentials and code in your own accounts. No lock-in, ever." },
-];
-
 export const servicesGrowing = [
   {
     title: "Websites that work for you",

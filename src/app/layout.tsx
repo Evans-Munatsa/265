@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Lexend_Deca, Space_Grotesk } from "next/font/google";
 import { site } from "@/config/site";
+import { GridOverlay } from "@/components/GridOverlay";
 import "./globals.css";
 
 // Site typeface: Lexend Deca (the same family used on the Muve Futures site). Free, open licence.
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <div aria-hidden className="scroll-progress" />
         {children}
+        <GridOverlay />
       </body>
     </html>
   );
