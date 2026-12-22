@@ -1,6 +1,6 @@
-# 265Studios: Coming Soon page
+# 265Studios website
 
-A Next.js 16 · TypeScript · Tailwind CSS v4 site with a launch countdown, waitlist, investor call to action, services, founder credibility and an investor "why us" section.
+Next.js 16 · TypeScript · Tailwind CSS v4. Sections: hero, client logos, case studies (Nurova, Muve), services for growing businesses and enterprise, process, about, FAQ, contact form, plus a POPIA privacy page.
 
 ## Run locally
 ```bash
@@ -8,22 +8,27 @@ npm install
 npm run dev     # http://localhost:3000
 ```
 
-## Edit the content
-- **`src/config/site.ts`:** launch date (countdown), contact and investor emails, LinkedIn and GitHub links.
-- **`src/app/page.tsx`:** all page text (hero, services, stats, investor pillars).
-- **`src/app/opengraph-image.png`:** the preview image shown when the link is shared on WhatsApp, LinkedIn or X.
+## Where to edit
+| What | File |
+|---|---|
+| Email, LinkedIn, GitHub, location | `src/config/site.ts` |
+| All page text: clients, case studies, services, process, FAQ, experience | `src/data/content.ts` |
+| Layout and design | `src/app/page.tsx` |
+| Client logos | `public/clients/` (add a file, then list it in `clientLogos` in `content.ts`) |
+| Case-study screenshots | `public/work/` |
+| Privacy policy | `src/app/privacy/page.tsx` |
 
-## Deploy free on Vercel and connect 265studios.co.za
-1. **Push this folder to a GitHub repository.**
-2. **Import the repo** at [vercel.com](https://vercel.com) → **Add New → Project**. The framework is detected automatically. Click **Deploy**.
-3. **Add your domain** in Vercel → **Project → Settings → Domains**: add `265studios.co.za` and `www.265studios.co.za`, then add the DNS records Vercel shows at your domain registrar. Vercel issues HTTPS automatically.
+**Before going live, confirm every client listed is happy to appear on the site.**
 
-## Receive waitlist sign-ups by email (optional, free)
-1. **Create a free account** at [resend.com](https://resend.com) and **verify `265studios.co.za`** by adding the DNS records it shows.
-2. In **Vercel → Settings → Environment Variables**, add:
-   - `RESEND_API_KEY`: your Resend API key
-   - `WAITLIST_TO_EMAIL`: where sign-ups go, e.g. `evans.m@265studios.co.za`
-   - `WAITLIST_FROM_EMAIL` *(optional)*: e.g. `265Studios <waitlist@265studios.co.za>`
+## Contact form → your inbox (free)
+1. **Verify your domain:** create a free account at [resend.com](https://resend.com) and verify **265studios.co.za** (add the DNS records it shows in xneelo, and **don't** change your Zoho MX records).
+2. **Add the keys:** in **Vercel → Settings → Environment Variables**, add:
+   - `RESEND_API_KEY`: your Resend key
+   - `CONTACT_TO_EMAIL`: `evans.m@265studios.co.za`
+   - `CONTACT_FROM_EMAIL` *(optional)*: `265Studios <hello@265studios.co.za>`
 3. **Redeploy.**
 
-Until this is set up, the form opens the visitor's email app with a pre-filled message to `evans.m@265studios.co.za`, so you won't lose any sign-ups.
+Until then, the form opens the visitor's email app with their message pre-filled to `evans.m@265studios.co.za`, so no enquiry is lost.
+
+## Deploy
+Push to the GitHub repo connected to Vercel, and Vercel redeploys automatically to **265studios.co.za**.

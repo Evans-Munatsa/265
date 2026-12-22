@@ -1,81 +1,76 @@
 @import "tailwindcss";
 
 @theme {
+  --color-paper: #f6f5f0;
+  --color-paper-2: #efede5;
+  --color-line: #e2dfd5;
+  --color-ink: #0b1220;
+  --color-ink-2: #1c2536;
+  --color-muted: #5b6475;
   --color-navy: #0b1220;
-  --color-navy-2: #111a2e;
-  --color-navy-3: #1a2540;
+  --color-navy-2: #141d31;
   --color-lime: #a3e635;
-  --color-lime-soft: #d9f99d;
-  --color-slate-soft: #cbd5e1;
+  --color-lime-deep: #65a30d;
   --font-sans: var(--font-lexend), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 96px;
 }
 
 body {
-  background: var(--color-navy);
-  color: #fff;
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
   background: var(--color-lime);
-  color: var(--color-navy);
+  color: var(--color-ink);
 }
 
-/* Animated grid backdrop, fading out towards the edges */
-.grid-bg {
+:focus-visible {
+  outline: 2px solid var(--color-lime-deep);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Lime highlighter used on key words */
+.mark {
+  background-image: linear-gradient(transparent 64%, rgba(163, 230, 53, 0.6) 64%);
+  padding: 0 0.06em;
+}
+
+/* Fine grain over dark sections, for depth without gradients */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.07;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Hairline grid used behind the hero */
+.gridlines {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 40%, transparent 100%);
-  animation: gridDrift 22s linear infinite;
-}
-@keyframes gridDrift {
-  to {
-    background-position: 64px 64px;
-  }
+    linear-gradient(to right, rgba(11, 18, 32, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 18, 32, 0.06) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 100%);
 }
 
-@keyframes floatGlow {
-  0%,
-  100% {
-    transform: translate(-50%, 0) scale(1);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translate(-46%, 24px) scale(1.08);
-    opacity: 0.8;
-  }
-}
-.glow {
-  animation: floatGlow 9s ease-in-out infinite;
-}
-
-@keyframes pulseDot {
-  0% {
-    box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.7);
-  }
-  100% {
-    box-shadow: 0 0 0 10px rgba(163, 230, 53, 0);
-  }
-}
-.pulse-dot {
-  animation: pulseDot 1.6s ease-out infinite;
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-.marquee {
-  animation: marquee 32s linear infinite;
-}
-
+/* Page-load entrance */
 @keyframes rise {
   from {
     opacity: 0;
@@ -87,15 +82,228 @@ body {
   }
 }
 .rise {
-  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: rise 0.9s var(--ease-out-expo) both;
 }
 
+/* Scroll reveal: pure CSS (scroll-driven animations). Browsers without support simply show the content. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 22%;
+  }
+}
+
+/* ── Motion ─────────────────────────────────────────────────────
+   One easing curve, short distances, nothing that loops except the marquee.
+   Scroll-linked effects use CSS scroll-driven animations: no JS, and
+   browsers without support simply show the finished state. */
+
+/* Hero headline: each line slides up from behind a mask */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  /* room for descenders (p, y, comma) inside the mask */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.line-mask > span {
+  display: inline-block;
+  animation: line-up 1.1s var(--ease-out-expo) both;
+}
+@keyframes line-up {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+/* Lime dot pops in once the headline lands */
+.dot-pop {
+  animation: dot-pop 0.6s var(--ease-out-expo) 0.95s both;
+}
+@keyframes dot-pop {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Thin reading-progress line at the very top */
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    height: 2px;
+    background: var(--color-lime);
+    transform-origin: 0 50%;
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Case-study screenshots open up from a rounded crop as they scroll in.
+   clip-path only, so it never clashes with hover transforms; the negative end inset keeps the shadow visible. */
+@supports (animation-timeline: view()) {
+  .reveal-media {
+    animation: media-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+  .reveal-late {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 40%;
+  }
+}
+@keyframes media-in {
+  from {
+    clip-path: inset(7% 5% 7% 5% round 28px);
+  }
+  to {
+    clip-path: inset(-15% -15% -15% -15% round 0px);
+  }
+}
+
+/* FAQ answers ease open instead of snapping (progressive: Chromium today, others snap) */
+:root {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 0.45s var(--ease-out-expo),
+    content-visibility 0.45s allow-discrete;
+}
+details[open]::details-content {
+  block-size: auto;
+}
+details[open] > p {
+  animation: fade-in 0.5s var(--ease-out-expo) both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Page transitions (React <ViewTransition>, see components/PageTransition.tsx) */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.page-exit) {
+  animation: page-out 180ms ease-in both;
+}
+::view-transition-new(.page-enter) {
+  animation: page-in 460ms var(--ease-out-expo) 120ms both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+/* The header stays put while the page changes underneath it */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* Endless project marquee (content is duplicated in the markup) */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 70s linear infinite;
+}
+.marquee-wrap:hover .marquee {
+  animation-play-state: paused;
+}
+.marquee-wrap {
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+/* Reduced motion (also switched on by Windows "Animation effects: off"):
+   keep gentle opacity fades so the site still feels alive, but remove all movement,
+   cropping and looping. Fades don't trigger motion sensitivity. */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .grid-bg,
-  .glow,
-  .pulse-dot,
-  .marquee,
-  .rise {
+  .rise,
+  .line-mask > span,
+  .dot-pop {
+    animation-name: fade;
+  }
+  .marquee {
     animation: none;
+  }
+  .reveal-media {
+    animation: none;
+  }
+  @supports (animation-timeline: view()) {
+    .reveal,
+    .reveal-late {
+      animation-name: fade;
+    }
+  }
+  details[open] > p {
+    animation-name: fade;
+  }
+  details::details-content {
+    transition: none;
+  }
+  /* page changes crossfade, without the lift */
+  ::view-transition-old(.page-exit) {
+    animation-name: fade-out;
+  }
+  ::view-transition-new(.page-enter) {
+    animation-name: fade;
+  }
+  .marquee-wrap {
+    overflow-x: auto;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

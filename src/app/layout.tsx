@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Lexend_Deca, Space_Grotesk } from "next/font/google";
+import { JetBrains_Mono, Lexend_Deca, Space_Grotesk } from "next/font/google";
 import { site } from "@/config/site";
 import "./globals.css";
 
@@ -17,27 +17,37 @@ const logoFont = Space_Grotesk({
   weight: ["500", "700"],
 });
 
+// Technical labels (section numbers, specs, timestamps): JetBrains Mono, open licence.
+const mono = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+});
+
 const description =
-  "265Studios is a Cape Town product studio building custom apps, websites and AI-powered software for ambitious businesses. Launching 1 January 2027.";
+  "265Studios designs, builds and looks after custom websites, web platforms, mobile apps and AI tools for organisations of every size. Based in Cape Town, working worldwide.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: `${site.name}: ${site.tagline}`,
+  title: { default: `${site.name}: ${site.tagline}`, template: `%s · ${site.name}` },
   description,
-  openGraph: {
-    title: `${site.name}: Coming soon`,
-    description,
-    url: site.url,
-    siteName: site.name,
-    type: "website",
-  },
-  twitter: { card: "summary_large_image", title: `${site.name}: Coming soon`, description },
+  openGraph: { title: `${site.name}: ${site.tagline}`, description, url: site.url, siteName: site.name, type: "website" },
+  twitter: { card: "summary_large_image", title: `${site.name}: ${site.tagline}`, description },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${lexend.variable} ${logoFont.variable} h-full antialiased`}>
-      <body className="min-h-full">{children}</body>
+    <html lang="en" className={`${lexend.variable} ${logoFont.variable} ${mono.variable} h-full antialiased`}>
+      <body className="min-h-full">
+        <a
+          href="#main"
+          className="sr-only z-[100] rounded-full bg-ink px-5 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Skip to content
+        </a>
+        <div aria-hidden className="scroll-progress" />
+        {children}
+      </body>
     </html>
   );
 }
